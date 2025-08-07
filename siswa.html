@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Data Siswa - Protech</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9fafb;
+      color: #1f2937;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 240px;
+      height: 100%;
+      background-color: #111827;
+      color: white;
+      padding-top: 30px;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 22px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .sidebar ul li {
+      text-align: center;
+    }
+
+    .sidebar ul li a {
+      display: block;
+      padding: 12px 20px;
+      color: #cbd5e0;
+      text-decoration: none;
+      border-radius: 6px;
+      margin: 5px 15px;
+      transition: 0.3s;
+    }
+
+    .sidebar ul li a.active,
+    .sidebar ul li a:hover {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .main-content {
+      margin-left: 260px;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 25px;
+      color: #111827;
+    }
+
+    .form-container {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 30px;
+      align-items: center;
+    }
+
+    .form-container input {
+      flex: 1 1 200px;
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .form-container input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .form-container button {
+      padding: 10px 20px;
+      background-color: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s;
+    }
+
+    .form-container button:hover {
+      background-color: #1d4ed8;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    th {
+      background-color: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    .action-btn {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-right: 5px;
+    }
+
+    .edit-btn {
+      background-color: #facc15;
+      color: #1f2937;
+    }
+
+    .delete-btn {
+      background-color: #ef4444;
+      color: white;
+    }
+
+    @media screen and (max-width: 768px) {
+      .main-content {
+        margin-left: 0;
+        padding: 20px;
+      }
+
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+      }
+
+      .form-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Protech</h2>
+    <ul>
+      <li><a href="dashboard admin.html">Dashboard</a></li>
+      <li><a href="siswa.html" class="active">Data Siswa</a></li>
+      <li><a href="instruktur.html">Data Instruktur</a></li>
+      <li><a href="index.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <h1>Data Siswa</h1>
+
+    <div class="form-container">
+      <input type="text" id="nis" placeholder="NIS">
+      <input type="text" id="nama" placeholder="Nama">
+      <input type="text" id="kelas" placeholder="Kelas">
+      <input type="text" id="alamat" placeholder="Alamat">
+      <button onclick="tambahSiswa()">Tambah</button>
+    </div>
+
+    <table id="siswaTable">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>NIS</th>
+          <th>Nama</th>
+          <th>Kelas</th>
+          <th>Alamat</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Data siswa akan ditampilkan di sini -->
+      </tbody>
+    </table>
+  </div>
+
+<script>
+  let siswaList = JSON.parse(localStorage.getItem("siswaList")) || [];
+  let editIndex = -1;
+
+  function simpanKeLocalStorage() {
+    localStorage.setItem("siswaList", JSON.stringify(siswaList));
+  }
+
+  function renderTabel() {
+    const tbody = document.querySelector("#siswaTable tbody");
+    tbody.innerHTML = "";
+
+    siswaList.forEach((siswa, index) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${index + 1}</td>
+        <td>${siswa.nis}</td>
+        <td>${siswa.nama}</td>
+        <td>${siswa.kelas}</td>
+        <td>${siswa.alamat}</td>
+        <td>
+          <button class="action-btn edit-btn" onclick="editSiswa(${index})">Edit</button>
+          <button class="action-btn delete-btn" onclick="hapusSiswa(${index})">Hapus</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function tambahSiswa() {
+    const nis = document.getElementById("nis").value.trim();
+    const nama = document.getElementById("nama").value.trim();
+    const kelas = document.getElementById("kelas").value.trim();
+    const alamat = document.getElementById("alamat").value.trim();
+
+    if (!nis || !nama || !kelas || !alamat) {
+      alert("Semua kolom harus diisi!");
+      return;
+    }
+
+    const siswa = { nis, nama, kelas, alamat };
+
+    if (editIndex === -1) {
+      siswaList.push(siswa);
+    } else {
+      siswaList[editIndex] = siswa;
+      editIndex = -1;
+    }
+
+    simpanKeLocalStorage();
+    document.getElementById("nis").value = "";
+    document.getElementById("nama").value = "";
+    document.getElementById("kelas").value = "";
+    document.getElementById("alamat").value = "";
+    renderTabel();
+  }
+
+  function editSiswa(index) {
+    const siswa = siswaList[index];
+    document.getElementById("nis").value = siswa.nis;
+    document.getElementById("nama").value = siswa.nama;
+    document.getElementById("kelas").value = siswa.kelas;
+    document.getElementById("alamat").value = siswa.alamat;
+    editIndex = index;
+  }
+
+  function hapusSiswa(index) {
+    if (confirm("Yakin ingin menghapus siswa ini?")) {
+      siswaList.splice(index, 1);
+      simpanKeLocalStorage();
+      renderTabel();
+    }
+  }
+
+  renderTabel();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Protech</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .login-logo {
+      width: 100px;
+      margin-bottom: 20px;
+    }
+
+    .login-container {
+      text-align: center;
+    }
+  </style>
+  <script>
+    function handleLogin(event) {
+      event.preventDefault(); // Cegah reload form
+
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      if (username === "protech" && password === "protech") {
+        alert("Login berhasil!");
+        window.location.href = "dashboard admin.html";
+      } else {
+        alert("Username atau password salah!");
+      }
+    }
+  </script>
+</head>
+<body class="login-page">
+  <div class="login-container">
+    <!-- LOGO -->
+    <img src="https://ugc.production.linktr.ee/PjMHAHFQqetY8gNUCHQX_B9aUooAd8JQ207QX" alt="Logo Protech" class="login-logo">
+
+    <h2>Login</h2>
+    <form onsubmit="handleLogin(event)">
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+</body>
+</html>
